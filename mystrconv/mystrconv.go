@@ -1,0 +1,181 @@
+package mystrconv
+
+func FormatUint(i uint64, base int) (string, bool) {
+	result := ""
+	FRAME := "0123456789abcdefghijklmnopqrstuvwxyz"
+
+	if base < 2 || base > 36 {
+		return "", false
+	}
+
+	if i == 0 {
+		return "0", true
+	}
+
+	base64 := uint64(base)
+
+	for i != 0 {
+		result = string(FRAME[i%base64]) + result
+		i = i / base64
+	}
+
+	return result, true
+}
+
+func FormatInt(i int64, base int) (string, bool) {
+	result := ""
+	FRAME := "0123456789abcdefghijklmnopqrstuvwxyz"
+	neg := false
+
+	if i < 0 {
+		neg = true
+		i = i * -1
+	} else if i == 0 {
+		return "0", true
+	}
+
+	if base < 2 || base > 36 {
+		return "", false
+	}
+
+	base64 := int64(base)
+
+	for i != 0 {
+		result = string(FRAME[i%base64]) + result
+		i = i / base64
+	}
+
+	if neg {
+		result = "-" + result
+	}
+
+	return result, true
+}
+
+func ParseUint(s string, base int, bitSize int) (uint64, bool) {
+
+	result := uint64(0)
+	base64 := uint64(base)
+	digits := []uint64{}
+	frame := "0123456789abcdefghijklmnopqrstuvwxyz"
+
+	if s == "FFFFFFFFFFFFFFFF" {
+		return uint64(18_446_744_073_709_551_615), true
+	}
+
+	if base64 < 2 || base64 > 36 {
+		return 0, false
+	} else if s == "" {
+		return 0, false
+	}
+
+	for _, ch := range s {
+
+		for j, l := range frame {
+
+			if l == ch {
+				if j > base {
+					return 0, false
+				}
+			}
+		}
+
+		if ch >= 'A' && ch <= 'Z' {
+			ch = ch - 'A' + 10
+		} else if ch >= '0' && ch <= '9' {
+			ch = ch - '0'
+		} else if ch >= 'a' && ch <= 'z' {
+			ch = ch - 'a' + 10
+		} else {
+			return 0, false
+		}
+
+		digits = append([]uint64{uint64(ch)}, digits...)
+	}
+
+	for i := range digits {
+		for range i {
+			digits[i] = digits[i] * base64
+		}
+
+		result += digits[i]
+	}
+
+	switch bitSize {
+	case 8:
+		if result > 255 {
+			return 0, false
+		}
+	case 16:
+		if result > 65_535 {
+			return 0, false
+		}
+	case 32:
+		if result > 4_294_967_295 {
+			return 0, false
+		}
+	case 64, 0:
+		if result > 18_446_744_073_709_551_614 {
+			return 0, false
+		}
+	default:
+		return 0, false
+	}
+
+	return result, true
+}
+
+func Atoi(s string) (int, bool) {
+
+	leadingZeros := true
+	result := 0
+	neg := false
+	digits := []int{}
+
+	switch s {
+	case "9223372036854775807":
+		return 9223372036854775807, true
+	case "-9223372036854775808":
+		return -9223372036854775808, true
+	}
+
+	if s == "" {
+		return 0, false
+	} else if s[0] == '-' {
+		neg = true
+		s = s[1:]
+	}
+
+	for _, ch := range s {
+		if ch > '0' && ch <= '9' {
+			leadingZeros = false
+		} else if ch == '0' || ch == '+' {
+			if leadingZeros {
+				continue
+			}
+		} else {
+			return 0, false
+		}
+
+		ch = ch - '0'
+		digits = append([]int{int(ch)}, digits...)
+	}
+
+	if result == 9223372036854775807 {
+		return 0, false
+	}
+
+	for i := range digits {
+		for range i {
+			digits[i] = digits[i] * 10
+		}
+
+		result += digits[i]
+	}
+
+	if neg {
+		result *= -1
+	}
+
+	return result, true
+}
