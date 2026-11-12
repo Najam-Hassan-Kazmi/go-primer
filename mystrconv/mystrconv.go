@@ -28,6 +28,9 @@ func FormatInt(i int64, base int) (string, bool) {
 	neg := false
 
 	if i < 0 {
+		if i == -9223372036854775808 {
+			return "-9223372036854775808", true
+		}
 		neg = true
 		i = i * -1
 	} else if i == 0 {
@@ -137,12 +140,17 @@ func Atoi(s string) (int, bool) {
 	result := 0
 	neg := false
 	digits := []int{}
+	closeToMax := false
 
 	switch s {
 	case "9223372036854775807":
 		return 9223372036854775807, true
 	case "-9223372036854775808":
 		return -9223372036854775808, true
+	}
+
+	if len(s) == 1 && (s[0] == '-' || s[0] == '+') {
+		return 0, false
 	}
 
 	if s == "" {
@@ -177,6 +185,16 @@ func Atoi(s string) (int, bool) {
 		}
 
 		result += digits[i]
+
+		if result > 22337203685477580 {
+			closeToMax = true
+		} else if (result < 22337203685477580) && (closeToMax) {
+			if neg {
+				return -9223372036854775808, false
+			} else {
+				return 9223372036854775807, false
+			}
+		}
 	}
 
 	if neg {

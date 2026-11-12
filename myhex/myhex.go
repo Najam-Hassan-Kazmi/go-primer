@@ -1,7 +1,5 @@
 package myhex
 
-import "fmt"
-
 func Encode(src []byte) []byte {
 
 	hexTable := "0123456789abcdef"
@@ -17,9 +15,11 @@ func Encode(src []byte) []byte {
 func Decode(src []byte) ([]byte, bool) {
 
 	result := []byte{}
-	FRAME := "0123456789abcdef"
+	hexTable := "0123456789abcdef"
 
 	if len(src) == 0 {
+		return []byte{}, true
+	} else if len(src)%2 != 0 {
 		return nil, false
 	}
 
@@ -29,16 +29,22 @@ func Decode(src []byte) ([]byte, bool) {
 
 		if src[i] > 64 && src[i] < 71 {
 			src[i] += 32
-		} else if !(src[i] > 47 && src[i] < 58) && !(src[i] > 97 && src[i] < 103) {
+		} else if !(src[i] > 47 && src[i] < 58) && !(src[i] > 96 && src[i] < 103) {
 			return nil, false
 		}
 
-		for j := range FRAME {
-			if FRAME[j] == src[i] {
+		if src[i+1] > 64 && src[i+1] < 71 {
+			src[i+1] += 32
+		} else if !(src[i+1] > 47 && src[i+1] < 58) && !(src[i+1] > 96 && src[i+1] < 103) {
+			return nil, false
+		}
+
+		for j := range hexTable {
+			if hexTable[j] == src[i] {
 				byte1 = j
 			}
 
-			if FRAME[j] == src[i+1] {
+			if hexTable[j] == src[i+1] {
 				byte2 = j
 			}
 		}
@@ -49,8 +55,4 @@ func Decode(src []byte) ([]byte, bool) {
 
 	}
 	return result, true
-}
-
-func main() {
-	fmt.Printf("%s", Encode([]byte("Hello Gopher!")))
 }
