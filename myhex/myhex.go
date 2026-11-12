@@ -1,30 +1,14 @@
 package myhex
 
+import "fmt"
+
 func Encode(src []byte) []byte {
 
+	hexTable := "0123456789abcdef"
 	result := []byte{}
 
-	// if src == nil {
-	// 	return []byte{}
-	// }
-
 	for _, ch := range src {
-
-		hex := ""
-		FRAME := "0123456789abcdef"
-
-		if ch > 64 && ch < 91 {
-			ch += 32
-		} else if ch < 97 || ch > 122 {
-			return nil
-		}
-
-		for ch != 0 {
-			hex = string(FRAME[ch%16]) + hex
-			ch /= 16
-		}
-
-		result = append(result, hex...)
+		result = append(result, hexTable[ch>>4], hexTable[ch&15])
 	}
 
 	return result
@@ -65,4 +49,8 @@ func Decode(src []byte) ([]byte, bool) {
 
 	}
 	return result, true
+}
+
+func main() {
+	fmt.Printf("%s", Encode([]byte("Hello Gopher!")))
 }

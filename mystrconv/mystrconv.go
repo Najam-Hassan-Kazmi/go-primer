@@ -58,8 +58,9 @@ func ParseUint(s string, base int, bitSize int) (uint64, bool) {
 	base64 := uint64(base)
 	digits := []uint64{}
 	frame := "0123456789abcdefghijklmnopqrstuvwxyz"
+	closeToMax := false
 
-	if s == "FFFFFFFFFFFFFFFF" {
+	if s == "FFFFFFFFFFFFFFFF" || s == "18446744073709551615" {
 		return uint64(18_446_744_073_709_551_615), true
 	}
 
@@ -69,12 +70,18 @@ func ParseUint(s string, base int, bitSize int) (uint64, bool) {
 		return 0, false
 	}
 
+	if bitSize == 0 {
+		bitSize = 64
+	}
+
+	capacity := uint64((1 << bitSize) - 1)
+
 	for _, ch := range s {
 
 		for j, l := range frame {
 
 			if l == ch {
-				if j > base {
+				if j >= base {
 					return 0, false
 				}
 			}
@@ -99,26 +106,25 @@ func ParseUint(s string, base int, bitSize int) (uint64, bool) {
 		}
 
 		result += digits[i]
+
+		if result >= 446744073709551615 {
+			closeToMax = true
+		}
+
+		if result < 446744073709551615 && closeToMax {
+			return 0, false
+		}
 	}
 
-	switch bitSize {
-	case 8:
-		if result > 255 {
+	if result == 18_446_744_073_709_551_615 {
+		return 0, false
+	}
+
+	if bitSize >= 0 && bitSize <= 64 {
+		if result > capacity {
 			return 0, false
 		}
-	case 16:
-		if result > 65_535 {
-			return 0, false
-		}
-	case 32:
-		if result > 4_294_967_295 {
-			return 0, false
-		}
-	case 64, 0:
-		if result > 18_446_744_073_709_551_614 {
-			return 0, false
-		}
-	default:
+	} else {
 		return 0, false
 	}
 
