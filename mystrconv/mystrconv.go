@@ -189,11 +189,7 @@ func Atoi(s string) (int, bool) {
 		if result > 22337203685477580 {
 			closeToMax = true
 		} else if (result < 22337203685477580) && (closeToMax) {
-			if neg {
-				return -9223372036854775808, false
-			} else {
-				return 9223372036854775807, false
-			}
+			return 0, false
 		}
 	}
 
