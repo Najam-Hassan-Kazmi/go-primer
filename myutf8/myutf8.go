@@ -45,7 +45,20 @@ func EncodedRune(p []byte, r rune) (int, bool) {
 		p[0] = r
 		return 1, true
 	case 2:
-		p[0] = 0b11000000 + (r >> 8) << 2 + r 
+		p[0] = 0b11000000 + ((r >> 8) << 2) + ((r && 0xF0) >> 6)
+		p[1] = 0b10000000 + (r && 0b110000) + (r && 0xF)
+		return 2, true
+	case 3:
+		p[0] = 0b11100000 + ((r && 0xF000) >> 12)
+		p[1] = 0b10000000 + ((r && 0xF00) >> 6) + ((r && 0xF0) >> 6)
+		p[2] = 0b10000000 + (r && 0b110000) + (r && 0xF)
+		return 3, true
+	case 4:
+		p[0] = 0b11110000 + ((r >> 20) << 2) + ((r && 0xF0000) >> 18)
+		p[1] = 0b10000000 + (((r >> 16) && 11) << 4) + ((r>>12) && 0xF000)
+		p[2] = 0b10000000 + ((r && 0xF00) >> 6) + ((r && 0xF0) >> 6)
+		p[3] = 0b10000000 + (r && 0b110000) + (r && 0xF)
+		return 4, true
 	}
 }
 
@@ -54,9 +67,20 @@ func EncodedRune(p []byte, r rune) (int, bool) {
 // }
 
 func main() {
-	got, want := RuneLen(utf8.RuneError), utf8.RuneLen(utf8.RuneError)
-	fmt.Println(got, want)
+	r := '世'
+	buf := make([]byte, 3)
+
+	n := EncodeRune(buf, r)
+
+	fmt.Println(buf)
+	fmt.Println(n)
+	// got, want := RuneLen(utf8.RuneError), utf8.RuneLen(utf8.RuneError)
+	// fmt.Println(got, want)
 }
 
-w    x    y    z
-0110 1000 0100 0001
+// x    y    z
+// 1000 0100 0001
+// 0000 0100 0000
+// 100
+// 1
+// 11011001
