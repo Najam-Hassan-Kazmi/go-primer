@@ -34,15 +34,15 @@ func RuneLen(r rune) int {
 }
 
 func EncodedRune(p []byte, r rune) (int, bool) {
-	len := RuneLen(r)
+	rLen := RuneLen(r)
 	
-	if len(p) > len {
+	if len(p) > rLen {
 		return 0, false
 	}
 
-	switch(len) {
+	switch(rLen) {
 	case 1:
-		p[0] = r
+		p[0] = r &&
 		return 1, true
 	case 2:
 		p[0] = 0b11000000 + ((r >> 8) << 2) + ((r && 0xF0) >> 6)
