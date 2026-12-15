@@ -70,10 +70,10 @@ func AppendedRune(p []byte, r rune) []byte {
 }
 
 func main() {
-	// buf1 := utf8.AppendRune(nil, 0x10000)
-	// buf2 := utf8.AppendRune([]byte("init"), 0x10000)
-	// fmt.Println(string(buf1))
-	// fmt.Println(string(buf2))
+	buf1 := utf8.AppendRune(nil, 0x10000)
+	buf2 := utf8.AppendRune([]byte("init"), 0x10000)
+	fmt.Println(string(buf1))
+	fmt.Println(string(buf2))
 
 	// var buf [4]byte
 	// var ans, b = EncodeRune(buf[:2], '日')
@@ -81,6 +81,13 @@ func main() {
 	// var ans2 = utf8.EncodeRune(buf2[:2], '日')
 	// fmt.Println(ans, b, buf)
 
-	// got, want := ValidRune(0xD800), utf8.ValidRune(0xD800)
-	// fmt.Println(got, want)
+	got, want := ValidRune(0xD800), utf8.ValidRune(0xD800)
+	fmt.Println(got, want)
 }
+
+// x    y    z
+// 1000 0100 0001
+// 0000 0100 0000
+// 100
+// 1
+// 11011001
