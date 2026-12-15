@@ -94,10 +94,23 @@ func TrimSpace(s string) string {
 	return s
 }
 
-// func ToLower(s string) string
+func ToLower(s string) string {
+
+	result := ""
+
+	for i := range s {
+		if myunicode.IsUpper(rune(s[i])) {
+			result += string(s[i] + 32)
+		} else {
+			result += string(s[i])
+		}
+	}
+
+	return result
+}
 
 // func Repeat(s string, count int) (string, bool)
 
 func main() {
-	fmt.Println(TrimSpace(" \t\n Hello, Gophers \n\t\r\n"))
+	fmt.Println(ToLower("osdncOIDNoidsncKDNLknLkc"))
 }
