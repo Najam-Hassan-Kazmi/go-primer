@@ -109,8 +109,21 @@ func ToLower(s string) string {
 	return result
 }
 
-// func Repeat(s string, count int) (string, bool)
+func Repeat(s string, count int) (string, bool) {
+	result := ""
+
+	if count < 0 {
+		return result, false
+	}
+
+	for range count {
+		result += s
+	}
+
+	return result, true
+}
 
 func main() {
-	fmt.Println(ToLower("osdncOIDNoidsncKDNLknLkc"))
+	result, b := Repeat("na", -10)
+	fmt.Println("ba"+result, b)
 }
