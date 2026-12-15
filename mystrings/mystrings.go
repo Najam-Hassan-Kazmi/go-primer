@@ -63,15 +63,15 @@ func TrimSpace(s string) string {
 	ended := false
 
 	for i := 0; i < len(s); i++ {
+
 		if !myunicode.IsSpace(rune(s[i])) {
 			started = true
-			fmt.Println("Started", string(s[i]))
 		}
 
 		if !started {
-			fmt.Println("Not Started", string(s[i]))
 			if i+1 < len(s)+1 {
 				s = s[i+1:]
+				i--
 			} else {
 				return "empty"
 			}
@@ -80,13 +80,14 @@ func TrimSpace(s string) string {
 
 	fmt.Println("reached here 4")
 
-	for i := len(s); i > 0 ; i-- {
+	for i := len(s) - 1; i > 0; i-- {
+
 		if !myunicode.IsSpace(rune(s[i-1])) {
 			ended = true
 		}
 
 		if !ended {
-			if i-2 >  s = s[:i-2]
+			s = s[:i]
 		}
 	}
 
@@ -100,7 +101,3 @@ func TrimSpace(s string) string {
 func main() {
 	fmt.Println(TrimSpace(" \t\n Hello, Gophers \n\t\r\n"))
 }
-
-// count = 0
-// i = 0
-// matchAt = 2
