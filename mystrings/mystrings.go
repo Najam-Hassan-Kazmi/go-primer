@@ -1,7 +1,6 @@
-package main
+package mystrings
 
 import (
-	"fmt"
 	"go-primer/myunicode"
 )
 
@@ -9,7 +8,6 @@ func Index(s, substr string) int {
 	subStrLen := len(substr)
 	for i := range s {
 		if subStrLen > len(s[i:]) {
-			// fmt.Println(i, subStrLen, len(s[i:]), s[i:])
 			break
 		}
 		if substr == s[i:i+subStrLen] {
@@ -43,7 +41,6 @@ func Count(s, substr string) int {
 	for i := 0; i < len(s); i++ {
 
 		matchAt := Index(s[i:], substr)
-		// fmt.Println(i, matchAt)
 		if matchAt != -1 {
 			i += matchAt
 			count++
@@ -77,8 +74,6 @@ func TrimSpace(s string) string {
 			}
 		}
 	}
-
-	fmt.Println("reached here 4")
 
 	for i := len(s) - 1; i > 0; i-- {
 
@@ -121,9 +116,4 @@ func Repeat(s string, count int) (string, bool) {
 	}
 
 	return result, true
-}
-
-func main() {
-	result, b := Repeat("na", -10)
-	fmt.Println("ba"+result, b)
 }
