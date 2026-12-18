@@ -1,4 +1,4 @@
-package main
+package myutf8
 
 import (
 	"unicode/utf8"
