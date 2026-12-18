@@ -11,6 +11,7 @@ func TestIsDigit(t *testing.T) {
 		{'/', false}, {':', false},
 		{'a', false}, {'Z', false},
 		{' ', false}, {0, false},
+		{0x80, false}, {0x00E9, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -28,7 +29,7 @@ func TestIsLetter(t *testing.T) {
 		{'a', true}, {'z', true}, {'A', true}, {'Z', true},
 		{'0', false}, {' ', false}, {'!', false},
 		{'@', false}, {'[', false}, {'`', false}, {'{', false},
-		{'é', false},
+		{0x80, false}, {0x00E9, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -46,6 +47,7 @@ func TestIsSpace(t *testing.T) {
 		{' ', true}, {'\t', true}, {'\n', true},
 		{'\r', true}, {'\v', true}, {'\f', true},
 		{'a', false}, {'0', false}, {'!', false},
+		{0x80, false}, {0x00A0, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -62,6 +64,7 @@ func TestIsUpper(t *testing.T) {
 	}{
 		{'A', true}, {'Z', true}, {'M', true},
 		{'a', false}, {'z', false}, {'0', false}, {'!', false},
+		{0x80, false}, {0x00C9, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -78,6 +81,7 @@ func TestIsLower(t *testing.T) {
 	}{
 		{'a', true}, {'z', true}, {'m', true},
 		{'A', false}, {'Z', false}, {'0', false}, {'!', false},
+		{0x80, false}, {0x00E9, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -92,10 +96,10 @@ func TestIsPunct(t *testing.T) {
 		r        rune
 		expected bool
 	}{
-		{'!', true}, {'.', true}, {',', true}, {'@', true}, {'[', true},
+		{'.', true}, {'+', true}, {'!', true}, {',', true}, {'@', true}, {'[', true},
 		{'a', false}, {'Z', false}, {'0', false}, {'9', false},
 		{' ', false},
-		{0, false},
+		{0, false}, {0x00A1, false}, {0x80, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -111,7 +115,8 @@ func TestIsControl(t *testing.T) {
 		expected bool
 	}{
 		{0, true}, {1, true}, {31, true}, {127, true},
-		{32, false}, {'a', false}, {' ', false}, {128, false},
+		{32, false}, {'a', false}, {' ', false},
+		{128, false}, {0x80, false}, {-1, false},
 	}
 
 	for _, tt := range tests {
@@ -126,11 +131,10 @@ func TestToUpper(t *testing.T) {
 		r        rune
 		expected rune
 	}{
-		{'a', 'a' + 32},
-		{'z', 'z' + 32},
-		{'A', 'A'},
-		{'0', '0'},
-		{' ', ' '},
+		{'a', 'A'}, {'z', 'Z'}, {'m', 'M'},
+		{'A', 'A'}, {'Z', 'Z'},
+		{'0', '0'}, {' ', ' '}, {'!', '!'},
+		{0x00E9, 0x00E9}, {0x80, 0x80}, {-1, -1},
 	}
 
 	for _, tt := range tests {
@@ -145,11 +149,10 @@ func TestToLower(t *testing.T) {
 		r        rune
 		expected rune
 	}{
-		{'A', 'A' - 32},
-		{'Z', 'Z' - 32},
-		{'a', 'a'},
-		{'0', '0'},
-		{' ', ' '},
+		{'A', 'a'}, {'Z', 'z'}, {'M', 'm'},
+		{'a', 'a'}, {'z', 'z'},
+		{'0', '0'}, {' ', ' '}, {'!', '!'},
+		{0x00C9, 0x00C9}, {0x80, 0x80}, {-1, -1},
 	}
 
 	for _, tt := range tests {
