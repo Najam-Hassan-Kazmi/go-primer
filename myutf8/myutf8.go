@@ -62,7 +62,7 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 	return 0, false
 }
 
-func AppendedRune(p []byte, r rune) []byte {
+func AppendRune(p []byte, r rune) []byte {
 	_, _ = EncodeRune(p, r)
 	return p
 }
