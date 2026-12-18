@@ -22,6 +22,8 @@ func TestIndex(t *testing.T) {
 		{"substr longer than s", "ab", "abc", -1},
 		{"repeated chars", "aaa", "aa", 0},
 		{"unicode", "héllo", "é", 1},
+		{"invalid utf8 found", "a\xffb", "\xff", 1},
+		{"invalid utf8 not found", "a\xffb", "\xfe", -1},
 	}
 
 	for _, tt := range tests {
@@ -48,6 +50,8 @@ func TestHasPrefix(t *testing.T) {
 		{"empty string empty prefix", "", "", true},
 		{"empty string non-empty prefix", "", "a", false},
 		{"prefix longer", "he", "hello", false},
+		{"invalid utf8 prefix", "\xffabc", "\xff", true},
+		{"invalid utf8 no match", "\xffabc", "\xfe", false},
 	}
 
 	for _, tt := range tests {
@@ -76,6 +80,7 @@ func TestCut(t *testing.T) {
 		{"multiple seps", "a-b-c", "-", "a", "b-c", true},
 		{"empty sep", "hello", "", "", "hello", true},
 		{"empty s", "", "-", "", "", false},
+		{"invalid utf8 sep", "a\xffb\xffc", "\xff", "a", "b\xffc", true},
 	}
 
 	for _, tt := range tests {
@@ -103,8 +108,9 @@ func TestCount(t *testing.T) {
 		{"empty substr", "hello", "", 6},
 		{"empty string empty substr", "", "", 1},
 		{"empty string", "", "a", 0},
-		{"overlapping not counted", "aaa", "aa", 2}, // NOTE: implementation may over-count
+		{"non-overlapping", "aaa", "aa", 1},
 		{"full match", "abc", "abc", 1},
+		{"invalid utf8", "a\xffb\xffc", "\xff", 2},
 	}
 
 	for _, tt := range tests {
@@ -129,6 +135,9 @@ func TestIndexRune(t *testing.T) {
 		{"not found", "hello", 'z', -1},
 		{"empty string", "", 'a', -1},
 		{"unicode rune", "héllo", 'é', 1},
+		{"U+FFFD in invalid utf8", "a\xffb", '\uFFFD', 1},
+		{"U+FFFD at start of truncated", "\xe6\x97", '\uFFFD', 0},
+		{"U+FFFD not in valid string", "hello", '\uFFFD', -1},
 	}
 
 	for _, tt := range tests {
@@ -136,6 +145,53 @@ func TestIndexRune(t *testing.T) {
 			got := IndexRune(tt.s, tt.r)
 			if got != tt.expected {
 				t.Errorf("IndexRune(%q, %q) = %d, want %d", tt.s, tt.r, got, tt.expected)
+			}
+		})
+	}
+}
+
+func TestRangeInvalidUTF8(t *testing.T) {
+	type rv struct {
+		index int
+		r     rune
+	}
+
+	tests := []struct {
+		name string
+		s    string
+		want []rv
+	}{
+		{
+			name: "a\\xffb",
+			s:    "a\xffb",
+			want: []rv{{0, 'a'}, {1, '\uFFFD'}, {2, 'b'}},
+		},
+		{
+			name: "truncated 2-byte",
+			s:    "\xe6\x97",
+			want: []rv{{0, '\uFFFD'}},
+		},
+		{
+			name: "valid with bad byte",
+			s:    "é\xffé",
+			want: []rv{{0, 'é'}, {2, '\uFFFD'}, {3, 'é'}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got []rv
+			for i, r := range tt.s {
+				got = append(got, rv{i, r})
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("range produced %d runes, want %d: %+v", len(got), len(tt.want), got)
+			}
+			for j := range tt.want {
+				if got[j] != tt.want[j] {
+					t.Errorf("range[%d] = {%d, %q}, want {%d, %q}",
+						j, got[j].index, got[j].r, tt.want[j].index, tt.want[j].r)
+				}
 			}
 		})
 	}
@@ -155,6 +211,12 @@ func TestTrimSpace(t *testing.T) {
 		{"only spaces", "   ", ""},
 		{"empty string", "", ""},
 		{"inner spaces preserved", "  he llo  ", "he llo"},
+		{"spec example", "  hi  there \n", "hi  there"},
+		{"nbsp not trimmed", "\u00A0hi\u00A0", "\u00A0hi\u00A0"},
+		{"single space", " ", ""},
+		{"single char", "a", "a"},
+		{"leading space single", " a", "a"},
+		{"trailing space single", "a ", "a"},
 	}
 
 	for _, tt := range tests {
@@ -179,6 +241,9 @@ func TestToLower(t *testing.T) {
 		{"with digits", "ABC123", "abc123"},
 		{"with punctuation", "Hello, World!", "hello, world!"},
 		{"empty", "", ""},
+		{"spec example gopher", "Gopher", "gopher"},
+		{"non-ascii unchanged", "HÉLLO", "hÉllo"},
+		{"invalid byte unchanged", "a\xffb", "a\xffb"},
 	}
 
 	for _, tt := range tests {
@@ -205,6 +270,8 @@ func TestRepeat(t *testing.T) {
 		{"negative count", "ab", -1, "", false},
 		{"empty string", "", 5, "", true},
 		{"empty string zero", "", 0, "", true},
+		{"empty string negative", "", -1, "", false},
+		{"spec example", "na", 2, "nana", true},
 	}
 
 	for _, tt := range tests {
