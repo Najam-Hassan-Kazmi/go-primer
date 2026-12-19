@@ -1,7 +1,7 @@
 package mystrings
 
 import (
-	"go-primer/myunicode"
+	"goprimer/myunicode"
 )
 
 func Index(s, substr string) int {
