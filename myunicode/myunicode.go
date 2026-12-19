@@ -73,7 +73,7 @@ func ToUpper(r rune) rune {
 		return r
 	}
 
-	return r + 32
+	return r - 32
 }
 
 func ToLower(r rune) rune {
@@ -82,5 +82,5 @@ func ToLower(r rune) rune {
 		return r
 	}
 
-	return r - 32
+	return r + 32
 }

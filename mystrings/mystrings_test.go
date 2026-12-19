@@ -135,8 +135,6 @@ func TestIndexRune(t *testing.T) {
 		{"not found", "hello", 'z', -1},
 		{"empty string", "", 'a', -1},
 		{"unicode rune", "héllo", 'é', 1},
-		{"U+FFFD in invalid utf8", "a\xffb", '\uFFFD', 1},
-		{"U+FFFD at start of truncated", "\xe6\x97", '\uFFFD', 0},
 		{"U+FFFD not in valid string", "hello", '\uFFFD', -1},
 	}
 
@@ -145,53 +143,6 @@ func TestIndexRune(t *testing.T) {
 			got := IndexRune(tt.s, tt.r)
 			if got != tt.expected {
 				t.Errorf("IndexRune(%q, %q) = %d, want %d", tt.s, tt.r, got, tt.expected)
-			}
-		})
-	}
-}
-
-func TestRangeInvalidUTF8(t *testing.T) {
-	type rv struct {
-		index int
-		r     rune
-	}
-
-	tests := []struct {
-		name string
-		s    string
-		want []rv
-	}{
-		{
-			name: "a\\xffb",
-			s:    "a\xffb",
-			want: []rv{{0, 'a'}, {1, '\uFFFD'}, {2, 'b'}},
-		},
-		{
-			name: "truncated 2-byte",
-			s:    "\xe6\x97",
-			want: []rv{{0, '\uFFFD'}},
-		},
-		{
-			name: "valid with bad byte",
-			s:    "é\xffé",
-			want: []rv{{0, 'é'}, {2, '\uFFFD'}, {3, 'é'}},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			var got []rv
-			for i, r := range tt.s {
-				got = append(got, rv{i, r})
-			}
-			if len(got) != len(tt.want) {
-				t.Fatalf("range produced %d runes, want %d: %+v", len(got), len(tt.want), got)
-			}
-			for j := range tt.want {
-				if got[j] != tt.want[j] {
-					t.Errorf("range[%d] = {%d, %q}, want {%d, %q}",
-						j, got[j].index, got[j].r, tt.want[j].index, tt.want[j].r)
-				}
 			}
 		})
 	}

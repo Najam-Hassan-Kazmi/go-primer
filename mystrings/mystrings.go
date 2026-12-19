@@ -6,6 +6,11 @@ import (
 
 func Index(s, substr string) int {
 	subStrLen := len(substr)
+
+	if substr == "" {
+		return 0
+	}
+
 	for i := range s {
 		if subStrLen > len(s[i:]) {
 			break
@@ -42,7 +47,7 @@ func Count(s, substr string) int {
 
 		matchAt := Index(s[i:], substr)
 		if matchAt != -1 {
-			i += matchAt
+			i += matchAt + len(substr) - 1
 			count++
 		}
 	}
@@ -77,7 +82,7 @@ func TrimSpace(s string) string {
 
 	for i := len(s) - 1; i > 0; i-- {
 
-		if !myunicode.IsSpace(rune(s[i-1])) {
+		if !myunicode.IsSpace(rune(s[i])) {
 			ended = true
 		}
 
@@ -94,6 +99,7 @@ func ToLower(s string) string {
 	result := ""
 
 	for i := range s {
+
 		if myunicode.IsUpper(rune(s[i])) {
 			result += string(s[i] + 32)
 		} else {

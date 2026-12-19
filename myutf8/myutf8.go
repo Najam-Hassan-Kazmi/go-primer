@@ -32,7 +32,18 @@ func RuneLen(r rune) int {
 }
 
 func EncodeRune(p []byte, r rune) (int, bool) {
-	rLen := RuneLen(r)
+
+	rLen := 0
+
+	if r <= 0x007F {
+		rLen = 1
+	} else if r <= 0x07FF {
+		rLen = 2
+	} else if r <= 0xFFFF {
+		rLen = 3
+	} else {
+		rLen = 4
+	}
 
 	if len(p) < rLen {
 		return 0, false

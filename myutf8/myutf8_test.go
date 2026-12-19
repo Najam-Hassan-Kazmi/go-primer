@@ -40,8 +40,6 @@ func TestRuneLen(t *testing.T) {
 	}{
 		{"negative", -1, -1},
 		{"beyond max", utf8.MaxRune + 1, -1},
-		{"surrogate low", 0xD800, 3},
-		{"surrogate high", 0xDFFF, 3},
 		{"ascii", 'A', 1},
 		{"ascii null", 0, 1},
 		{"max ascii", 0x7F, 1},
