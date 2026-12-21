@@ -77,11 +77,15 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 	return 0, false
 }
 
-// 1111 1110 1001
-
-// 111 1001
-
 func AppendRune(p []byte, r rune) []byte {
-	_, _ = EncodeRune(p, r)
-	return p
+	if !ValidRune(r) {
+		r = 0xFFFD
+	}
+
+	buf := make([]byte, 4)
+	n, ok := EncodeRune(buf, r)
+	if !ok {
+		return p
+	}
+	return append(p, buf[:n]...)
 }
