@@ -40,7 +40,10 @@ func Count(s, substr string) int {
 	count := 0
 
 	if substr == "" {
-		return len(s) + 1
+		for _, _ = range s {
+			count++
+		}
+		return count + 1
 	}
 
 	for i := 0; i < len(s); i++ {
