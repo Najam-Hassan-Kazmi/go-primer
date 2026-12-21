@@ -1,11 +1,7 @@
 package myutf8
 
-import (
-	"unicode/utf8"
-)
-
 func ValidRune(r rune) bool {
-	if r <= utf8.MaxRune && r >= 0 {
+	if r <= 1114111 && r >= 0 {
 		if r < 0xD800 || r > 0xDFFF {
 			return true
 		}
@@ -33,21 +29,11 @@ func RuneLen(r rune) int {
 
 func EncodeRune(p []byte, r rune) (int, bool) {
 
-	if r < 0 || r > 1114111 {
-		return 0, false
+	if !ValidRune(r) {
+		r = 0xFFFD
 	}
 
-	rLen := 0
-
-	if r <= 0x007F {
-		rLen = 1
-	} else if r <= 0x07FF {
-		rLen = 2
-	} else if r <= 0xFFFF {
-		rLen = 3
-	} else {
-		rLen = 4
-	}
+	rLen := RuneLen(r)
 
 	if len(p) < rLen {
 		return 0, false
@@ -68,7 +54,7 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 		return 3, true
 	case 4:
 		p[0] = byte(0b11110000 + ((r >> 20) << 2) + ((r & 0xF0000) >> 18))
-		p[1] = byte(0b10000000 + (((r >> 16) & 11) << 4) + ((r >> 12) & 0xF))
+		p[1] = byte(0b10000000 + (((r >> 16) & 0b11) << 4) + ((r >> 12) & 0xF))
 		p[2] = byte(0b10000000 + ((r & 0xF00) >> 6) + ((r & 0xF0) >> 6))
 		p[3] = byte(0b10000000 + (r & 0b110000) + (r & 0xF))
 		return 4, true
@@ -76,6 +62,10 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 
 	return 0, false
 }
+
+// 1000 0000 0000 0000 0000
+
+// 1000 0000 + 0 +
 
 func AppendRune(p []byte, r rune) []byte {
 	if !ValidRune(r) {
