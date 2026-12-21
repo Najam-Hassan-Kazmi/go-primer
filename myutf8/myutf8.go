@@ -33,6 +33,10 @@ func RuneLen(r rune) int {
 
 func EncodeRune(p []byte, r rune) (int, bool) {
 
+	if r < 0 || r > 1114111 {
+		return 0, false
+	}
+
 	rLen := 0
 
 	if r <= 0x007F {
@@ -54,7 +58,7 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 		p[0] = byte(r & 0xFF)
 		return 1, true
 	case 2:
-		p[0] = byte(0b11000000 + ((r >> 8) << 2) + ((r & 0xF0) >> 6))
+		p[0] = byte(0b11000000 + (((r >> 8) & 0b0111) << 2) + ((r & 0xF0) >> 6))
 		p[1] = byte(0b10000000 + (r & 0b110000) + (r & 0xF))
 		return 2, true
 	case 3:
@@ -64,7 +68,7 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 		return 3, true
 	case 4:
 		p[0] = byte(0b11110000 + ((r >> 20) << 2) + ((r & 0xF0000) >> 18))
-		p[1] = byte(0b10000000 + (((r >> 16) & 11) << 4) + ((r >> 12) & 0xF000))
+		p[1] = byte(0b10000000 + (((r >> 16) & 11) << 4) + ((r >> 12) & 0xF))
 		p[2] = byte(0b10000000 + ((r & 0xF00) >> 6) + ((r & 0xF0) >> 6))
 		p[3] = byte(0b10000000 + (r & 0b110000) + (r & 0xF))
 		return 4, true
@@ -72,6 +76,10 @@ func EncodeRune(p []byte, r rune) (int, bool) {
 
 	return 0, false
 }
+
+// 1111 1110 1001
+
+// 111 1001
 
 func AppendRune(p []byte, r rune) []byte {
 	_, _ = EncodeRune(p, r)
