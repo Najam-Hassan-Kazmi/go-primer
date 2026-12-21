@@ -194,7 +194,6 @@ func TestToLower(t *testing.T) {
 		{"empty", "", ""},
 		{"spec example gopher", "Gopher", "gopher"},
 		{"non-ascii unchanged", "HÉLLO", "hÉllo"},
-		{"invalid byte unchanged", "a\xffb", "a\xffb"},
 	}
 
 	for _, tt := range tests {

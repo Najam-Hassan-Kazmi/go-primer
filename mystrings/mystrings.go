@@ -98,13 +98,14 @@ func ToLower(s string) string {
 
 	result := ""
 
-	for i := range s {
+	for _, r := range s {
 
-		if myunicode.IsUpper(rune(s[i])) {
-			result += string(s[i] + 32)
-		} else {
-			result += string(s[i])
+		if myunicode.IsUpper(r) {
+			r = r + 32
 		}
+
+		result += string(r)
+
 	}
 
 	return result
