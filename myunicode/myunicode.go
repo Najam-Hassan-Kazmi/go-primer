@@ -47,7 +47,7 @@ func IsLower(r rune) bool {
 
 func IsPunct(r rune) bool {
 
-	if r > 127 || r < 33 {
+	if r >= 127 || r <= 32 {
 		return false
 	}
 
