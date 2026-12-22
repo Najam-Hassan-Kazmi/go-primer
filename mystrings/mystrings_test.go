@@ -22,6 +22,7 @@ func TestIndex(t *testing.T) {
 		{"substr longer than s", "ab", "abc", -1},
 		{"repeated chars", "aaa", "aa", 0},
 		{"unicode", "héllo", "é", 1},
+		{"unicode", "héllo", "l", 3},
 		{"invalid utf8 found", "a\xffb", "\xff", 1},
 		{"invalid utf8 not found", "a\xffb", "\xfe", -1},
 	}

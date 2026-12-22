@@ -11,7 +11,7 @@ func Index(s, substr string) int {
 		return 0
 	}
 
-	for i := range s {
+	for i := 0; i < len(s); i++ {
 		if subStrLen > len(s[i:]) {
 			break
 		}
@@ -40,7 +40,7 @@ func Count(s, substr string) int {
 	count := 0
 
 	if substr == "" {
-		for _, _ = range s {
+		for range s {
 			count++
 		}
 		return count + 1
