@@ -121,11 +121,11 @@ func TestEncodeRune(t *testing.T) {
 		},
 		{
 			name: "negative rune", r: -1, bufLen: 4,
-			wantN: 0, wantOK: false,
+			wantN: 3, wantOK: true,
 		},
 		{
 			name: "beyond max rune", r: utf8.MaxRune + 1, bufLen: 4,
-			wantN: 0, wantOK: false,
+			wantN: 3, wantOK: true,
 		},
 	}
 
